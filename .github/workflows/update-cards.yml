@@ -42,9 +42,19 @@ jobs:
           core_version: 2.2.0
           fail_on_error: "true"
 
+      # Replaces the public github-readme-activity-graph Vercel instance,
+      # which returned HTTP 402 DEPLOYMENT_DISABLED on 2026-12-03. The script
+      # writes only on success, and continue-on-error keeps a graph failure
+      # from blocking the other cards.
+      - name: Generate activity graph
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || github.token }}
+        run: python3 scripts/gen_activity_graph.py images/activity-graph.svg
+
       - name: Commit cards
         run: |
-          git add images/top-langs.svg images/stats.svg
+          git add images/top-langs.svg images/stats.svg images/activity-graph.svg
           if git diff --cached --quiet; then
             echo "Cards unchanged."
             exit 0
